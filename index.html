@@ -759,18 +759,36 @@
       nav.scrolled { padding: .9rem 2rem; }
       .nav-links { display: none; }
       section { padding: 5rem 2rem; }
-      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 260px;
+      }
       .gallery-item.wide { grid-column: span 2; }
+      .gallery-item.portrait { grid-row: span 2; }
       .process-grid { grid-template-columns: 1fr; gap: 3rem; }
       footer { padding: 2rem; }
     }
 
     @media (max-width: 600px) {
-      .gallery-grid { grid-template-columns: 1fr; }
-      .gallery-item.wide { grid-column: span 1; }
+      nav { padding: 1rem 1.2rem; }
+      .logo { font-size: .8rem; }
+      section { padding: 4rem 1.2rem; }
+      h1 { font-size: 2.2rem; }
+      .hero-sub { font-size: .9rem; }
+      .hero-actions { flex-direction: column; align-items: center; }
+      .btn-primary, .btn-ghost { width: 100%; text-align: center; }
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 180px;
+      }
+      .gallery-item.portrait { grid-row: span 2; }
+      .gallery-item.wide { grid-column: span 2; }
       .gallery-item.tall { grid-row: span 1; }
-      .contact-form { flex-direction: column; }
       .filter-tabs { flex-wrap: wrap; }
+      .products-grid { grid-template-columns: 1fr; }
+      .contact-form { flex-direction: column; }
+      .cta-inner h2 { font-size: 1.8rem; }
+      footer { flex-direction: column; text-align: center; }
     }
   </style>
 </head>
@@ -847,7 +865,7 @@
 
       <div class="gallery-item portrait" data-type="videos">
         <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-          <source src="video1.mov" type="video/mp4">
+          <source src="video1.mp4" type="video/mp4">
           <source src="video1.mov" type="video/quicktime">
         </video>
         <div class="gallery-overlay">
@@ -890,7 +908,7 @@
 
       <div class="gallery-item portrait" data-type="videos">
         <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-          <source src="video2.mov" type="video/mp4">
+          <source src="video2.mp4" type="video/mp4">
           <source src="video2.mov" type="video/quicktime">
         </video>
         <div class="gallery-overlay">
@@ -913,7 +931,7 @@
 
       <div class="gallery-item portrait" data-type="videos">
         <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-          <source src="video3.mov" type="video/mp4">
+          <source src="video3.mp4" type="video/mp4">
           <source src="video3.mov" type="video/quicktime">
         </video>
         <div class="gallery-overlay">
@@ -946,7 +964,7 @@
 
       <div class="gallery-item portrait" data-type="videos">
         <video autoplay muted loop playsinline style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-          <source src="video4.mov" type="video/mp4">
+          <source src="video4.mp4" type="video/mp4">
           <source src="video4.mov" type="video/quicktime">
         </video>
         <div class="gallery-overlay">
