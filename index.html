@@ -1,1341 +1,1341 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANA LUIZA SAVINO — Conteúdo Visual com IA que Para o Scroll</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:        #0a0a0a;
-      --surface:   #111111;
-      --border:    #1e1e1e;
-      --text:      #e8e8e8;
-      --muted:     #666;
-      --accent:    #c8a96e;
-      --accent2:   #8b6fd4;
-      --glow:      rgba(200,169,110,.15);
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-weight: 300;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    /* ── NOISE OVERLAY ── */
-    body::before {
-      content: '';
-      position: fixed; inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 999;
-    }
-
-    /* ── NAV ── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 1.5rem 4rem;
-      background: rgba(10,10,10,.8);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-      z-index: 100;
-      transition: padding .3s;
-    }
-
-    nav.scrolled { padding: 1rem 4rem; }
-
-    .logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 1rem;
-      letter-spacing: .08em;
-      color: var(--accent);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .nav-links {
-      display: flex; gap: 2.5rem; list-style: none;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-      font-size: .8rem;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      transition: color .25s;
-    }
-
-    .nav-links a:hover { color: var(--text); }
-
-    .nav-cta {
-      background: transparent;
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: .5rem 1.4rem;
-      font-size: .75rem;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all .25s;
-      text-decoration: none;
-    }
-
-    .nav-cta:hover {
-      background: var(--accent);
-      color: var(--bg);
-    }
-
-    /* ── HERO ── */
-    .hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center;
-      padding: 8rem 2rem 4rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-glow {
-      position: absolute;
-      width: 600px; height: 600px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(200,169,110,.08) 0%, transparent 70%);
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-    }
-
-    .hero-glow-2 {
-      position: absolute;
-      width: 400px; height: 400px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(139,111,212,.06) 0%, transparent 70%);
-      top: 30%; left: 30%;
-      pointer-events: none;
-    }
-
-    .eyebrow {
-      font-size: .7rem;
-      letter-spacing: .3em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: fadeUp .8s .2s forwards;
-    }
-
-    h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2.8rem, 7vw, 6rem);
-      font-weight: 400;
-      line-height: 1.1;
-      letter-spacing: -.02em;
-      margin-bottom: 1.5rem;
-      opacity: 0;
-      animation: fadeUp .8s .4s forwards;
-    }
-
-    h1 em {
-      font-style: italic;
-      color: var(--accent);
-    }
-
-    .hero-sub {
-      max-width: 520px;
-      color: var(--muted);
-      font-size: 1rem;
-      margin-bottom: 3rem;
-      opacity: 0;
-      animation: fadeUp .8s .6s forwards;
-    }
-
-    .hero-actions {
-      display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
-      opacity: 0;
-      animation: fadeUp .8s .8s forwards;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--bg);
-      border: none;
-      padding: .9rem 2.4rem;
-      font-size: .8rem;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all .25s;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: .9rem 2.4rem;
-      font-size: .8rem;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all .25s;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .btn-ghost:hover { border-color: var(--text); }
-
-    .scroll-hint {
-      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
-      display: flex; flex-direction: column; align-items: center; gap: .5rem;
-      color: var(--muted); font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
-      animation: pulse 2s infinite;
-    }
-
-    .scroll-hint span { width: 1px; height: 40px; background: var(--muted); display: block; }
-
-    /* ── SECTION SHARED ── */
-    section { padding: 7rem 4rem; }
-
-    .section-label {
-      font-size: .65rem;
-      letter-spacing: .3em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: .75rem;
-    }
-
-    .section-title {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2rem, 4vw, 3.2rem);
-      font-weight: 400;
-      line-height: 1.15;
-      margin-bottom: 1.25rem;
-    }
-
-    .section-sub {
-      color: var(--muted);
-      max-width: 480px;
-      font-size: .95rem;
-    }
-
-    /* ── MARQUEE ── */
-    .marquee-wrap {
-      overflow: hidden;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      padding: 1.2rem 0;
-      background: var(--surface);
-    }
-
-    .marquee-track {
-      display: flex; gap: 3rem;
-      animation: marquee 22s linear infinite;
-      white-space: nowrap;
-    }
-
-    .marquee-track span {
-      font-size: .7rem;
-      letter-spacing: .25em;
-      text-transform: uppercase;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-
-    .marquee-track .dot {
-      color: var(--accent);
-    }
-
-    /* ── GALLERY ── */
-    #galeria {
-      background: var(--surface);
-    }
-
-    .gallery-header {
-      display: flex; justify-content: space-between; align-items: flex-end;
-      margin-bottom: 3rem;
-      flex-wrap: wrap; gap: 1.5rem;
-    }
-
-    .filter-tabs {
-      display: flex; gap: .5rem;
-    }
-
-    .tab {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: .4rem 1.2rem;
-      font-size: .7rem;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all .2s;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .tab.active, .tab:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-auto-rows: 360px;
-      grid-auto-flow: dense;
-      gap: 1px;
-      background: var(--border);
-    }
-
-    .gallery-item {
-      position: relative;
-      overflow: hidden;
-      background: var(--bg);
-      cursor: pointer;
-    }
-
-    .gallery-item.wide { grid-column: span 2; }
-    .gallery-item.tall { grid-row: span 2; }
-    .gallery-item.portrait { grid-row: span 2; }
-
-    .gallery-thumb,
-    .gallery-item video {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform .6s cubic-bezier(.25,.46,.45,.94);
-      filter: brightness(.85);
-    }
-
-    /* Placeholder gradients when no image */
-    .gallery-item:nth-child(1) .placeholder { background: linear-gradient(135deg, #1a1035 0%, #2d1b69 40%, #0f0721 100%); }
-    .gallery-item:nth-child(2) .placeholder { background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 50%, #0d2137 100%); }
-    .gallery-item:nth-child(3) .placeholder { background: linear-gradient(135deg, #1a0a0a 0%, #4a1520 50%, #2a0808 100%); }
-    .gallery-item:nth-child(4) .placeholder { background: linear-gradient(135deg, #0a1a0a 0%, #1a4a1a 50%, #082008 100%); }
-    .gallery-item:nth-child(5) .placeholder { background: linear-gradient(135deg, #1a1a0a 0%, #3a3a15 50%, #1a1505 100%); }
-    .gallery-item:nth-child(6) .placeholder { background: linear-gradient(135deg, #1a0a1a 0%, #3a1545 50%, #0d0518 100%); }
-
-    .placeholder {
-      width: 100%; height: 100%;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      gap: 1rem;
-      transition: transform .6s cubic-bezier(.25,.46,.45,.94);
-    }
-
-    .placeholder-icon {
-      font-size: 2.5rem;
-      opacity: .3;
-    }
-
-    .placeholder-label {
-      font-size: .65rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--muted);
-      opacity: .6;
-    }
-
-    .gallery-item:hover .placeholder,
-    .gallery-item:hover .gallery-thumb { transform: scale(1.04); }
-
-    .gallery-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(0,0,0,.85) 0%, transparent 50%);
-      opacity: 0;
-      transition: opacity .3s;
-      display: flex; align-items: flex-end;
-      padding: 1.5rem;
-    }
-
-    .gallery-item:hover .gallery-overlay { opacity: 1; }
-
-    .gallery-info { }
-
-    .gallery-tag {
-      font-size: .6rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: .25rem;
-    }
-
-    .gallery-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.1rem;
-    }
-
-    /* ── PRODUTOS ── */
-    #produtos { }
-
-    .products-header {
-      text-align: center;
-      margin-bottom: 4rem;
-    }
-
-    .products-header .section-sub {
-      margin: 0 auto;
-    }
-
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .product-card {
-      border: 1px solid var(--border);
-      padding: 2.5rem;
-      position: relative;
-      overflow: hidden;
-      transition: border-color .3s, transform .3s;
-      background: var(--surface);
-    }
-
-    .product-card::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: linear-gradient(135deg, var(--glow) 0%, transparent 60%);
-      opacity: 0;
-      transition: opacity .3s;
-    }
-
-    .product-card:hover { border-color: var(--accent); transform: translateY(-3px); }
-    .product-card:hover::before { opacity: 1; }
-
-    .product-card.featured {
-      border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(200,169,110,.05) 0%, var(--surface) 60%);
-    }
-
-    .product-badge {
-      position: absolute; top: 1.5rem; right: 1.5rem;
-      font-size: .6rem;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: var(--bg);
-      background: var(--accent);
-      padding: .25rem .7rem;
-    }
-
-    .product-icon {
-      font-size: 2rem;
-      margin-bottom: 1.5rem;
-      display: block;
-    }
-
-    .product-name {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.4rem;
-      margin-bottom: .5rem;
-    }
-
-    .product-desc {
-      color: var(--muted);
-      font-size: .88rem;
-      margin-bottom: 1.5rem;
-      line-height: 1.6;
-    }
-
-    .product-features {
-      list-style: none;
-      margin-bottom: 2rem;
-    }
-
-    .product-features li {
-      font-size: .82rem;
-      color: var(--muted);
-      padding: .3rem 0;
-      border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; gap: .6rem;
-    }
-
-    .product-features li::before {
-      content: '—';
-      color: var(--accent);
-      font-size: .7rem;
-    }
-
-    .product-price {
-      display: flex; align-items: baseline; gap: .4rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .price-from { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
-    .price-value { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--accent); }
-    .price-period { font-size: .75rem; color: var(--muted); }
-
-    /* ── PROCESS ── */
-    #processo {
-      background: var(--surface);
-      position: relative;
-      overflow: hidden;
-    }
-
-    #processo::before {
-      content: '';
-      position: absolute;
-      right: -200px; top: -200px;
-      width: 500px; height: 500px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(139,111,212,.07) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .process-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6rem;
-      align-items: center;
-    }
-
-    .process-steps {
-      counter-reset: step;
-    }
-
-    .step {
-      display: flex; gap: 1.5rem;
-      padding: 1.5rem 0;
-      border-bottom: 1px solid var(--border);
-      counter-increment: step;
-    }
-
-    .step:first-child { border-top: 1px solid var(--border); }
-
-    .step-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 2.5rem;
-      color: var(--border);
-      line-height: 1;
-      flex-shrink: 0;
-      width: 2rem;
-    }
-
-    .step-content {}
-    .step-title { font-size: .9rem; font-weight: 500; margin-bottom: .25rem; }
-    .step-desc { font-size: .82rem; color: var(--muted); }
-
-    .process-visual {
-      position: relative;
-    }
-
-    .visual-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 2rem;
-      position: relative;
-    }
-
-    .visual-card::after {
-      content: '';
-      position: absolute;
-      bottom: -12px; right: -12px;
-      width: 100%; height: 100%;
-      border: 1px solid var(--border);
-      z-index: -1;
-    }
-
-    .visual-bar {
-      height: 3px;
-      background: linear-gradient(to right, var(--accent), var(--accent2));
-      margin-bottom: 1.5rem;
-      border-radius: 2px;
-    }
-
-    .visual-lines {
-      display: flex; flex-direction: column; gap: .6rem;
-    }
-
-    .vl {
-      height: 8px;
-      border-radius: 2px;
-      background: var(--border);
-    }
-
-    .vl-1 { width: 80%; }
-    .vl-2 { width: 65%; background: rgba(200,169,110,.2); }
-    .vl-3 { width: 90%; }
-    .vl-4 { width: 55%; }
-    .vl-5 { width: 75%; background: rgba(139,111,212,.2); }
-
-    .visual-tags {
-      display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.5rem;
-    }
-
-    .vtag {
-      font-size: .6rem;
-      letter-spacing: .15em;
-      text-transform: uppercase;
-      border: 1px solid var(--border);
-      padding: .25rem .7rem;
-      color: var(--muted);
-    }
-
-    /* ── DEPOIMENTOS ── */
-    #depoimentos {}
-
-    .testimonials-header { text-align: center; margin-bottom: 4rem; }
-    .testimonials-header .section-sub { margin: 0 auto; }
-
-    .testimonials-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.5rem;
-    }
-
-    .testi {
-      border: 1px solid var(--border);
-      padding: 2rem;
-      background: var(--surface);
-      transition: border-color .3s;
-    }
-
-    .testi:hover { border-color: rgba(200,169,110,.3); }
-
-    .testi-quote {
-      font-family: 'Playfair Display', serif;
-      font-size: 1rem;
-      font-style: italic;
-      line-height: 1.7;
-      margin-bottom: 1.5rem;
-      color: var(--text);
-    }
-
-    .testi-author {
-      display: flex; align-items: center; gap: 1rem;
-    }
-
-    .testi-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      display: flex; align-items: center; justify-content: center;
-      font-size: .75rem; font-weight: 600; color: var(--bg);
-      flex-shrink: 0;
-    }
-
-    .testi-name { font-size: .82rem; font-weight: 500; }
-    .testi-role { font-size: .72rem; color: var(--muted); }
-
-    .stars {
-      color: var(--accent);
-      font-size: .8rem;
-      margin-bottom: 1rem;
-      letter-spacing: .1em;
-    }
-
-    /* ── CTA ── */
-    #contato {
-      background: var(--surface);
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    #contato::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at center, rgba(200,169,110,.06) 0%, transparent 60%);
-      pointer-events: none;
-    }
-
-    .cta-inner { max-width: 600px; margin: 0 auto; position: relative; }
-
-    .cta-inner h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(2rem, 4vw, 3.5rem);
-      font-weight: 400;
-      margin-bottom: 1rem;
-      line-height: 1.1;
-    }
-
-    .cta-inner h2 em { font-style: italic; color: var(--accent); }
-
-    .cta-inner p {
-      color: var(--muted);
-      margin-bottom: 2.5rem;
-    }
-
-    .contact-form {
-      display: flex; gap: .75rem; max-width: 420px; margin: 0 auto;
-    }
-
-    .contact-form input {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: .85rem 1.2rem;
-      font-size: .85rem;
-      font-family: 'Inter', sans-serif;
-      outline: none;
-      transition: border-color .2s;
-    }
-
-    .contact-form input::placeholder { color: var(--muted); }
-    .contact-form input:focus { border-color: var(--accent); }
-
-    /* ── FOOTER ── */
-    footer {
-      padding: 2.5rem 4rem;
-      border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 1rem;
-    }
-
-    .footer-logo {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.1rem;
-      color: var(--accent);
-      letter-spacing: .12em;
-    }
-
-    .footer-copy {
-      font-size: .72rem;
-      color: var(--muted);
-      letter-spacing: .1em;
-    }
-
-    .footer-links {
-      display: flex; gap: 1.5rem; list-style: none;
-    }
-
-    .footer-links a {
-      font-size: .72rem;
-      color: var(--muted);
-      text-decoration: none;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      transition: color .2s;
-    }
-
-    .footer-links a:hover { color: var(--text); }
-
-    /* ── ANIMATIONS ── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: .5; }
-      50%       { opacity: 1; }
-    }
-
-    @keyframes marquee {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity .7s ease, transform .7s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 900px) {
-      nav { padding: 1.2rem 2rem; }
-      nav.scrolled { padding: .9rem 2rem; }
-      .nav-links { display: none; }
-      section { padding: 5rem 2rem; }
-      .gallery-grid {
-        grid-template-columns: repeat(2, 1fr);
-        grid-auto-rows: 260px;
-      }
-      .gallery-item.wide { grid-column: span 2; }
-      .gallery-item.portrait { grid-row: span 2; }
-      .process-grid { grid-template-columns: 1fr; gap: 3rem; }
-      footer { padding: 2rem; }
-    }
-
-    @media (max-width: 600px) {
-      nav { padding: 1rem 1.2rem; }
-      .logo { font-size: .8rem; }
-      section { padding: 4rem 1.2rem; }
-      h1 { font-size: 2.2rem; }
-      .hero-sub { font-size: .9rem; }
-      .hero-actions { flex-direction: column; align-items: center; }
-      .btn-primary, .btn-ghost { width: 100%; text-align: center; }
-      .gallery-grid {
-        grid-template-columns: repeat(2, 1fr);
-        grid-auto-rows: 180px;
-      }
-      .gallery-item.portrait { grid-row: span 2; }
-      .gallery-item.wide { grid-column: span 2; }
-      .gallery-item.tall { grid-row: span 1; }
-      .filter-tabs { flex-wrap: wrap; }
-      .products-grid { grid-template-columns: 1fr; }
-      .contact-form { flex-direction: column; }
-      .cta-inner h2 { font-size: 1.8rem; }
-      footer { flex-direction: column; text-align: center; }
-    }
-  </style>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>ANA LUIZA SAVINO — Conteúdo Visual com IA que Para o Scroll</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com" />
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+ <style>
+ *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+ :root {
+ --bg: #0a0a0a;
+ --surface: #111111;
+ --border: #1e1e1e;
+ --text: #e8e8e8;
+ --muted: #666;
+ --accent: #c8a96e;
+ --accent2: #8b6fd4;
+ --glow: rgba(200,169,110,.15);
+ }
+
+ html { scroll-behavior: smooth; }
+
+ body {
+ background: var(--bg);
+ color: var(--text);
+ font-family: 'Inter', sans-serif;
+ font-weight: 300;
+ line-height: 1.7;
+ overflow-x: hidden;
+ }
+
+ /* ── NOISE OVERLAY ── */
+ body::before {
+ content: '';
+ position: fixed; inset: 0;
+ background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+ pointer-events: none;
+ z-index: 999;
+ }
+
+ /* ── NAV ── */
+ nav {
+ position: fixed; top: 0; left: 0; right: 0;
+ display: flex; align-items: center; justify-content: space-between;
+ padding: 1.5rem 4rem;
+ background: rgba(10,10,10,.8);
+ backdrop-filter: blur(20px);
+ border-bottom: 1px solid var(--border);
+ z-index: 100;
+ transition: padding .3s;
+ }
+
+ nav.scrolled { padding: 1rem 4rem; }
+
+ .logo {
+ font-family: 'Playfair Display', serif;
+ font-size: 1rem;
+ letter-spacing: .08em;
+ color: var(--accent);
+ text-decoration: none;
+ white-space: nowrap;
+ }
+
+ .nav-links {
+ display: flex; gap: 2.5rem; list-style: none;
+ }
+
+ .nav-links a {
+ color: var(--muted);
+ text-decoration: none;
+ font-size: .8rem;
+ letter-spacing: .15em;
+ text-transform: uppercase;
+ transition: color .25s;
+ }
+
+ .nav-links a:hover { color: var(--text); }
+
+ .nav-cta {
+ background: transparent;
+ border: 1px solid var(--accent);
+ color: var(--accent);
+ padding: .5rem 1.4rem;
+ font-size: .75rem;
+ letter-spacing: .15em;
+ text-transform: uppercase;
+ cursor: pointer;
+ transition: all .25s;
+ text-decoration: none;
+ }
+
+ .nav-cta:hover {
+ background: var(--accent);
+ color: var(--bg);
+ }
+
+ /* ── HERO ── */
+ .hero {
+ min-height: 100vh;
+ display: flex; flex-direction: column;
+ align-items: center; justify-content: center;
+ text-align: center;
+ padding: 8rem 2rem 4rem;
+ position: relative;
+ overflow: hidden;
+ }
+
+ .hero-glow {
+ position: absolute;
+ width: 600px; height: 600px;
+ border-radius: 50%;
+ background: radial-gradient(circle, rgba(200,169,110,.08) 0%, transparent 70%);
+ top: 50%; left: 50%;
+ transform: translate(-50%, -50%);
+ pointer-events: none;
+ }
+
+ .hero-glow-2 {
+ position: absolute;
+ width: 400px; height: 400px;
+ border-radius: 50%;
+ background: radial-gradient(circle, rgba(139,111,212,.06) 0%, transparent 70%);
+ top: 30%; left: 30%;
+ pointer-events: none;
+ }
+
+ .eyebrow {
+ font-size: .7rem;
+ letter-spacing: .3em;
+ text-transform: uppercase;
+ color: var(--accent);
+ margin-bottom: 1.5rem;
+ opacity: 0;
+ animation: fadeUp .8s .2s forwards;
+ }
+
+ h1 {
+ font-family: 'Playfair Display', serif;
+ font-size: clamp(2.8rem, 7vw, 6rem);
+ font-weight: 400;
+ line-height: 1.1;
+ letter-spacing: -.02em;
+ margin-bottom: 1.5rem;
+ opacity: 0;
+ animation: fadeUp .8s .4s forwards;
+ }
+
+ h1 em {
+ font-style: italic;
+ color: var(--accent);
+ }
+
+ .hero-sub {
+ max-width: 520px;
+ color: var(--muted);
+ font-size: 1rem;
+ margin-bottom: 3rem;
+ opacity: 0;
+ animation: fadeUp .8s .6s forwards;
+ }
+
+ .hero-actions {
+ display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+ opacity: 0;
+ animation: fadeUp .8s .8s forwards;
+ }
+
+ .btn-primary {
+ background: var(--accent);
+ color: var(--bg);
+ border: none;
+ padding: .9rem 2.4rem;
+ font-size: .8rem;
+ letter-spacing: .15em;
+ text-transform: uppercase;
+ cursor: pointer;
+ transition: all .25s;
+ text-decoration: none;
+ display: inline-block;
+ }
+
+ .btn-primary:hover { opacity: .85; transform: translateY(-1px); }
+
+ .btn-ghost {
+ background: transparent;
+ color: var(--text);
+ border: 1px solid var(--border);
+ padding: .9rem 2.4rem;
+ font-size: .8rem;
+ letter-spacing: .15em;
+ text-transform: uppercase;
+ cursor: pointer;
+ transition: all .25s;
+ text-decoration: none;
+ display: inline-block;
+ }
+
+ .btn-ghost:hover { border-color: var(--text); }
+
+ .scroll-hint {
+ position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+ display: flex; flex-direction: column; align-items: center; gap: .5rem;
+ color: var(--muted); font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+ animation: pulse 2s infinite;
+ }
+
+ .scroll-hint span { width: 1px; height: 40px; background: var(--muted); display: block; }
+
+ /* ── SECTION SHARED ── */
+ section { padding: 7rem 4rem; }
+
+ .section-label {
+ font-size: .65rem;
+ letter-spacing: .3em;
+ text-transform: uppercase;
+ color: var(--accent);
+ margin-bottom: .75rem;
+ }
+
+ .section-title {
+ font-family: 'Playfair Display', serif;
+ font-size: clamp(2rem, 4vw, 3.2rem);
+ font-weight: 400;
+ line-height: 1.15;
+ margin-bottom: 1.25rem;
+ }
+
+ .section-sub {
+ color: var(--muted);
+ max-width: 480px;
+ font-size: .95rem;
+ }
+
+ /* ── MARQUEE ── */
+ .marquee-wrap {
+ overflow: hidden;
+ border-top: 1px solid var(--border);
+ border-bottom: 1px solid var(--border);
+ padding: 1.2rem 0;
+ background: var(--surface);
+ }
+
+ .marquee-track {
+ display: flex; gap: 3rem;
+ animation: marquee 22s linear infinite;
+ white-space: nowrap;
+ }
+
+ .marquee-track span {
+ font-size: .7rem;
+ letter-spacing: .25em;
+ text-transform: uppercase;
+ color: var(--muted);
+ flex-shrink: 0;
+ }
+
+ .marquee-track .dot {
+ color: var(--accent);
+ }
+
+ /* ── GALLERY ── */
+ #galeria {
+ background: var(--surface);
+ }
+
+ .gallery-header {
+ display: flex; justify-content: space-between; align-items: flex-end;
+ margin-bottom: 3rem;
+ flex-wrap: wrap; gap: 1.5rem;
+ }
+
+ .filter-tabs {
+ display: flex; gap: .5rem;
+ }
+
+ .tab {
+ background: transparent;
+ border: 1px solid var(--border);
+ color: var(--muted);
+ padding: .4rem 1.2rem;
+ font-size: .7rem;
+ letter-spacing: .15em;
+ text-transform: uppercase;
+ cursor: pointer;
+ transition: all .2s;
+ font-family: 'Inter', sans-serif;
+ }
+
+ .tab.active, .tab:hover {
+ border-color: var(--accent);
+ color: var(--accent);
+ }
+
+ .gallery-grid {
+ display: grid;
+ grid-template-columns: repeat(3, 1fr);
+ grid-auto-rows: 360px;
+ grid-auto-flow: dense;
+ gap: 1px;
+ background: var(--border);
+ }
+
+ .gallery-item {
+ position: relative;
+ overflow: hidden;
+ background: var(--bg);
+ cursor: pointer;
+ }
+
+ .gallery-item.wide { grid-column: span 2; }
+ .gallery-item.tall { grid-row: span 2; }
+ .gallery-item.portrait { grid-row: span 2; }
+
+ .gallery-thumb,
+ .gallery-item video {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ display: block;
+ transition: transform .6s cubic-bezier(.25,.46,.45,.94);
+ filter: brightness(.85);
+ }
+
+ /* Placeholder gradients when no image */
+ .gallery-item:nth-child(1) .placeholder { background: linear-gradient(135deg, #1a1035 0%, #2d1b69 40%, #0f0721 100%); }
+ .gallery-item:nth-child(2) .placeholder { background: linear-gradient(135deg, #0a1628 0%, #1e3a5f 50%, #0d2137 100%); }
+ .gallery-item:nth-child(3) .placeholder { background: linear-gradient(135deg, #1a0a0a 0%, #4a1520 50%, #2a0808 100%); }
+ .gallery-item:nth-child(4) .placeholder { background: linear-gradient(135deg, #0a1a0a 0%, #1a4a1a 50%, #082008 100%); }
+ .gallery-item:nth-child(5) .placeholder { background: linear-gradient(135deg, #1a1a0a 0%, #3a3a15 50%, #1a1505 100%); }
+ .gallery-item:nth-child(6) .placeholder { background: linear-gradient(135deg, #1a0a1a 0%, #3a1545 50%, #0d0518 100%); }
+
+ .placeholder {
+ width: 100%; height: 100%;
+ display: flex; flex-direction: column;
+ align-items: center; justify-content: center;
+ gap: 1rem;
+ transition: transform .6s cubic-bezier(.25,.46,.45,.94);
+ }
+
+ .placeholder-icon {
+ font-size: 2.5rem;
+ opacity: .3;
+ }
+
+ .placeholder-label {
+ font-size: .65rem;
+ letter-spacing: .2em;
+ text-transform: uppercase;
+ color: var(--muted);
+ opacity: .6;
+ }
+
+ .gallery-item:hover .placeholder,
+ .gallery-item:hover .gallery-thumb { transform: scale(1.04); }
+
+ .gallery-overlay {
+ position: absolute; inset: 0;
+ background: linear-gradient(to top, rgba(0,0,0,.85) 0%, transparent 50%);
+ opacity: 0;
+ transition: opacity .3s;
+ display: flex; align-items: flex-end;
+ padding: 1.5rem;
+ }
+
+ .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+ .gallery-info { }
+
+ .gallery-tag {
+ font-size: .6rem;
+ letter-spacing: .2em;
+ text-transform: uppercase;
+ color: var(--accent);
+ margin-bottom: .25rem;
+ }
+
+ .gallery-name {
+ font-family: 'Playfair Display', serif;
+ font-size: 1.1rem;
+ }
+
+ /* ── PRODUTOS ── */
+ #produtos { }
+
+ .products-header {
+ text-align: center;
+ margin-bottom: 4rem;
+ }
+
+ .products-header .section-sub {
+ margin: 0 auto;
+ }
+
+ .products-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+ gap: 1.5rem;
+ }
+
+ .product-card {
+ border: 1px solid var(--border);
+ padding: 2.5rem;
+ position: relative;
+ overflow: hidden;
+ transition: border-color .3s, transform .3s;
+ background: var(--surface);
+ }
+
+ .product-card::before {
+ content: '';
+ position: absolute; inset: 0;
+ background: linear-gradient(135deg, var(--glow) 0%, transparent 60%);
+ opacity: 0;
+ transition: opacity .3s;
+ }
+
+ .product-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+ .product-card:hover::before { opacity: 1; }
+
+ .product-card.featured {
+ border-color: var(--accent);
+ background: linear-gradient(135deg, rgba(200,169,110,.05) 0%, var(--surface) 60%);
+ }
+
+ .product-badge {
+ position: absolute; top: 1.5rem; right: 1.5rem;
+ font-size: .6rem;
+ letter-spacing: .2em;
+ text-transform: uppercase;
+ color: var(--bg);
+ background: var(--accent);
+ padding: .25rem .7rem;
+ }
+
+ .product-icon {
+ font-size: 2rem;
+ margin-bottom: 1.5rem;
+ display: block;
+ }
+
+ .product-name {
+ font-family: 'Playfair Display', serif;
+ font-size: 1.4rem;
+ margin-bottom: .5rem;
+ }
+
+ .product-desc {
+ color: var(--muted);
+ font-size: .88rem;
+ margin-bottom: 1.5rem;
+ line-height: 1.6;
+ }
+
+ .product-features {
+ list-style: none;
+ margin-bottom: 2rem;
+ }
+
+ .product-features li {
+ font-size: .82rem;
+ color: var(--muted);
+ padding: .3rem 0;
+ border-bottom: 1px solid var(--border);
+ display: flex; align-items: center; gap: .6rem;
+ }
+
+ .product-features li::before {
+ content: '—';
+ color: var(--accent);
+ font-size: .7rem;
+ }
+
+ .product-price {
+ display: flex; align-items: baseline; gap: .4rem;
+ margin-bottom: 1.5rem;
+ }
+
+ .price-from { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+ .price-value { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--accent); }
+ .price-period { font-size: .75rem; color: var(--muted); }
+
+ /* ── PROCESS ── */
+ #processo {
+ background: var(--surface);
+ position: relative;
+ overflow: hidden;
+ }
+
+ #processo::before {
+ content: '';
+ position: absolute;
+ right: -200px; top: -200px;
+ width: 500px; height: 500px;
+ border-radius: 50%;
+ background: radial-gradient(circle, rgba(139,111,212,.07) 0%, transparent 70%);
+ pointer-events: none;
+ }
+
+ .process-grid {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 6rem;
+ align-items: center;
+ }
+
+ .process-steps {
+ counter-reset: step;
+ }
+
+ .step {
+ display: flex; gap: 1.5rem;
+ padding: 1.5rem 0;
+ border-bottom: 1px solid var(--border);
+ counter-increment: step;
+ }
+
+ .step:first-child { border-top: 1px solid var(--border); }
+
+ .step-num {
+ font-family: 'Playfair Display', serif;
+ font-size: 2.5rem;
+ color: var(--border);
+ line-height: 1;
+ flex-shrink: 0;
+ width: 2rem;
+ }
+
+ .step-content {}
+ .step-title { font-size: .9rem; font-weight: 500; margin-bottom: .25rem; }
+ .step-desc { font-size: .82rem; color: var(--muted); }
+
+ .process-visual {
+ position: relative;
+ }
+
+ .visual-card {
+ background: var(--bg);
+ border: 1px solid var(--border);
+ padding: 2rem;
+ position: relative;
+ }
+
+ .visual-card::after {
+ content: '';
+ position: absolute;
+ bottom: -12px; right: -12px;
+ width: 100%; height: 100%;
+ border: 1px solid var(--border);
+ z-index: -1;
+ }
+
+ .visual-bar {
+ height: 3px;
+ background: linear-gradient(to right, var(--accent), var(--accent2));
+ margin-bottom: 1.5rem;
+ border-radius: 2px;
+ }
+
+ .visual-lines {
+ display: flex; flex-direction: column; gap: .6rem;
+ }
+
+ .vl {
+ height: 8px;
+ border-radius: 2px;
+ background: var(--border);
+ }
+
+ .vl-1 { width: 80%; }
+ .vl-2 { width: 65%; background: rgba(200,169,110,.2); }
+ .vl-3 { width: 90%; }
+ .vl-4 { width: 55%; }
+ .vl-5 { width: 75%; background: rgba(139,111,212,.2); }
+
+ .visual-tags {
+ display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.5rem;
+ }
+
+ .vtag {
+ font-size: .6rem;
+ letter-spacing: .15em;
+ text-transform: uppercase;
+ border: 1px solid var(--border);
+ padding: .25rem .7rem;
+ color: var(--muted);
+ }
+
+ /* ── DEPOIMENTOS ── */
+ #depoimentos {}
+
+ .testimonials-header { text-align: center; margin-bottom: 4rem; }
+ .testimonials-header .section-sub { margin: 0 auto; }
+
+ .testimonials-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+ gap: 1.5rem;
+ }
+
+ .testi {
+ border: 1px solid var(--border);
+ padding: 2rem;
+ background: var(--surface);
+ transition: border-color .3s;
+ }
+
+ .testi:hover { border-color: rgba(200,169,110,.3); }
+
+ .testi-quote {
+ font-family: 'Playfair Display', serif;
+ font-size: 1rem;
+ font-style: italic;
+ line-height: 1.7;
+ margin-bottom: 1.5rem;
+ color: var(--text);
+ }
+
+ .testi-author {
+ display: flex; align-items: center; gap: 1rem;
+ }
+
+ .testi-avatar {
+ width: 36px; height: 36px; border-radius: 50%;
+ background: linear-gradient(135deg, var(--accent), var(--accent2));
+ display: flex; align-items: center; justify-content: center;
+ font-size: .75rem; font-weight: 600; color: var(--bg);
+ flex-shrink: 0;
+ }
+
+ .testi-name { font-size: .82rem; font-weight: 500; }
+ .testi-role { font-size: .72rem; color: var(--muted); }
+
+ .stars {
+ color: var(--accent);
+ font-size: .8rem;
+ margin-bottom: 1rem;
+ letter-spacing: .1em;
+ }
+
+ /* ── CTA ── */
+ #contato {
+ background: var(--surface);
+ text-align: center;
+ position: relative;
+ overflow: hidden;
+ }
+
+ #contato::before {
+ content: '';
+ position: absolute; inset: 0;
+ background: radial-gradient(ellipse at center, rgba(200,169,110,.06) 0%, transparent 60%);
+ pointer-events: none;
+ }
+
+ .cta-inner { max-width: 600px; margin: 0 auto; position: relative; }
+
+ .cta-inner h2 {
+ font-family: 'Playfair Display', serif;
+ font-size: clamp(2rem, 4vw, 3.5rem);
+ font-weight: 400;
+ margin-bottom: 1rem;
+ line-height: 1.1;
+ }
+
+ .cta-inner h2 em { font-style: italic; color: var(--accent); }
+
+ .cta-inner p {
+ color: var(--muted);
+ margin-bottom: 2.5rem;
+ }
+
+ .contact-form {
+ display: flex; gap: .75rem; max-width: 420px; margin: 0 auto;
+ }
+
+ .contact-form input {
+ flex: 1;
+ background: var(--bg);
+ border: 1px solid var(--border);
+ color: var(--text);
+ padding: .85rem 1.2rem;
+ font-size: .85rem;
+ font-family: 'Inter', sans-serif;
+ outline: none;
+ transition: border-color .2s;
+ }
+
+ .contact-form input::placeholder { color: var(--muted); }
+ .contact-form input:focus { border-color: var(--accent); }
+
+ /* ── FOOTER ── */
+ footer {
+ padding: 2.5rem 4rem;
+ border-top: 1px solid var(--border);
+ display: flex; align-items: center; justify-content: space-between;
+ flex-wrap: wrap; gap: 1rem;
+ }
+
+ .footer-logo {
+ font-family: 'Playfair Display', serif;
+ font-size: 1.1rem;
+ color: var(--accent);
+ letter-spacing: .12em;
+ }
+
+ .footer-copy {
+ font-size: .72rem;
+ color: var(--muted);
+ letter-spacing: .1em;
+ }
+
+ .footer-links {
+ display: flex; gap: 1.5rem; list-style: none;
+ }
+
+ .footer-links a {
+ font-size: .72rem;
+ color: var(--muted);
+ text-decoration: none;
+ letter-spacing: .1em;
+ text-transform: uppercase;
+ transition: color .2s;
+ }
+
+ .footer-links a:hover { color: var(--text); }
+
+ /* ── ANIMATIONS ── */
+ @keyframes fadeUp {
+ from { opacity: 0; transform: translateY(24px); }
+ to { opacity: 1; transform: translateY(0); }
+ }
+
+ @keyframes pulse {
+ 0%, 100% { opacity: .5; }
+ 50% { opacity: 1; }
+ }
+
+ @keyframes marquee {
+ from { transform: translateX(0); }
+ to { transform: translateX(-50%); }
+ }
+
+ .reveal {
+ opacity: 0;
+ transform: translateY(30px);
+ transition: opacity .7s ease, transform .7s ease;
+ }
+
+ .reveal.visible {
+ opacity: 1;
+ transform: translateY(0);
+ }
+
+ /* ── RESPONSIVE ── */
+ @media (max-width: 900px) {
+ nav { padding: 1.2rem 2rem; }
+ nav.scrolled { padding: .9rem 2rem; }
+ .nav-links { display: none; }
+ section { padding: 5rem 2rem; }
+ .gallery-grid {
+ grid-template-columns: repeat(2, 1fr);
+ grid-auto-rows: 260px;
+ }
+ .gallery-item.wide { grid-column: span 2; }
+ .gallery-item.portrait { grid-row: span 2; }
+ .process-grid { grid-template-columns: 1fr; gap: 3rem; }
+ footer { padding: 2rem; }
+ }
+
+ @media (max-width: 600px) {
+ nav { padding: 1rem 1.2rem; }
+ .logo { font-size: .8rem; }
+ section { padding: 4rem 1.2rem; }
+ h1 { font-size: 2.2rem; }
+ .hero-sub { font-size: .9rem; }
+ .hero-actions { flex-direction: column; align-items: center; }
+ .btn-primary, .btn-ghost { width: 100%; text-align: center; }
+ .gallery-grid {
+ grid-template-columns: repeat(2, 1fr);
+ grid-auto-rows: 180px;
+ }
+ .gallery-item.portrait { grid-row: span 2; }
+ .gallery-item.wide { grid-column: span 2; }
+ .gallery-item.tall { grid-row: span 1; }
+ .filter-tabs { flex-wrap: wrap; }
+ .products-grid { grid-template-columns: 1fr; }
+ .contact-form { flex-direction: column; }
+ .cta-inner h2 { font-size: 1.8rem; }
+ footer { flex-direction: column; text-align: center; }
+ }
+ </style>
 </head>
 <body>
 
-  <!-- NAV -->
-  <nav id="nav">
-    <a href="#" class="logo">ANA LUIZA SAVINO</a>
-    <ul class="nav-links">
-      <li><a href="#galeria">Galeria</a></li>
-      <li><a href="#produtos">Produtos</a></li>
-      <li><a href="#processo">Processo</a></li>
-      <li><a href="#depoimentos">Clientes</a></li>
-    </ul>
-    <a href="#contato" class="nav-cta">Quero meu conteúdo</a>
-  </nav>
+ 
+ <nav id="nav">
+ <a href="#" class="logo">ANA LUIZA SAVINO</a>
+ <ul class="nav-links">
+ <li><a href="#galeria">Galeria</a></li>
+ <li><a href="#produtos">Produtos</a></li>
+ <li><a href="#processo">Processo</a></li>
+ <li><a href="#depoimentos">Clientes</a></li>
+ </ul>
+ <a href="#contato" class="nav-cta">Quero meu conteúdo</a>
+ </nav>
 
-  <!-- HERO -->
-  <section class="hero" id="inicio">
-    <div class="hero-glow"></div>
-    <div class="hero-glow-2"></div>
-    <p class="eyebrow">Conteúdo visual que ninguém mais tem</p>
-    <h1>Pare de usar<br />imagens que todo<br />mundo já viu</h1>
-    <p class="hero-sub">Enquanto seus concorrentes reciclam os mesmos bancos de imagem, você pode ter conteúdo 100% exclusivo — imagens e vídeos com IA de nível cinematográfico, entregues em 48h.</p>
-    <div class="hero-actions">
-      <a href="#galeria" class="btn-primary">Ver o que é possível</a>
-      <a href="#produtos" class="btn-ghost">Ver preços</a>
-    </div>
-    <div class="scroll-hint">
-      <span></span>
-      scroll
-    </div>
-  </section>
+ 
+ <section class="hero" id="inicio">
+ <div class="hero-glow"></div>
+ <div class="hero-glow-2"></div>
+ <p class="eyebrow">Sem fotógrafo. Sem estúdio. Sem sair de casa.</p>
+ <h1>Fotos e vídeos dos seus<br />produtos com qualidade<br />de <em>estúdio Hollywood.</em></h1>
+ <p class="hero-sub">Você envia a ideia. A gente entrega em até 72h úteis.</p>
+ <div class="hero-actions">
+ <a href="#galeria" class="btn-primary">Ver o que é possível</a>
+ <a href="#produtos" class="btn-ghost">Ver preços</a>
+ </div>
+ <div class="scroll-hint">
+ <span></span>
+ scroll
+ </div>
+ </section>
 
-  <!-- MARQUEE -->
-  <div class="marquee-wrap">
-    <div class="marquee-track">
-      <span>Imagens 4K</span><span class="dot">◆</span>
-      <span>Vídeos Cinematográficos</span><span class="dot">◆</span>
-      <span>Arte Conceitual</span><span class="dot">◆</span>
-      <span>Retratos Digitais</span><span class="dot">◆</span>
-      <span>Motion Design</span><span class="dot">◆</span>
-      <span>Ilustrações Exclusivas</span><span class="dot">◆</span>
-      <span>Licença Comercial</span><span class="dot">◆</span>
-      <span>Entrega Rápida</span><span class="dot">◆</span>
-      <!-- duplicado para loop contínuo -->
-      <span>Imagens 4K</span><span class="dot">◆</span>
-      <span>Vídeos Cinematográficos</span><span class="dot">◆</span>
-      <span>Arte Conceitual</span><span class="dot">◆</span>
-      <span>Retratos Digitais</span><span class="dot">◆</span>
-      <span>Motion Design</span><span class="dot">◆</span>
-      <span>Ilustrações Exclusivas</span><span class="dot">◆</span>
-      <span>Licença Comercial</span><span class="dot">◆</span>
-      <span>Entrega Rápida</span><span class="dot">◆</span>
-    </div>
-  </div>
+ 
+ <div class="marquee-wrap">
+ <div class="marquee-track">
+ <span>Imagens 4K</span><span class="dot">◆</span>
+ <span>Vídeos Cinematográficos</span><span class="dot">◆</span>
+ <span>Arte Conceitual</span><span class="dot">◆</span>
+ <span>Retratos Digitais</span><span class="dot">◆</span>
+ <span>Motion Design</span><span class="dot">◆</span>
+ <span>Ilustrações Exclusivas</span><span class="dot">◆</span>
+ <span>Licença Comercial</span><span class="dot">◆</span>
+ <span>Entrega Rápida</span><span class="dot">◆</span>
+ 
+ <span>Imagens 4K</span><span class="dot">◆</span>
+ <span>Vídeos Cinematográficos</span><span class="dot">◆</span>
+ <span>Arte Conceitual</span><span class="dot">◆</span>
+ <span>Retratos Digitais</span><span class="dot">◆</span>
+ <span>Motion Design</span><span class="dot">◆</span>
+ <span>Ilustrações Exclusivas</span><span class="dot">◆</span>
+ <span>Licença Comercial</span><span class="dot">◆</span>
+ <span>Entrega Rápida</span><span class="dot">◆</span>
+ </div>
+ </div>
 
-  <!-- GALERIA -->
-  <section id="galeria">
-    <div class="gallery-header reveal">
-      <div>
-        <p class="section-label">Portfólio</p>
-        <h2 class="section-title">Isso foi feito com IA.<br />Acredite.</h2>
-      </div>
-      <div class="filter-tabs">
-        <button class="tab active" data-filter="todos">Todos</button>
-        <button class="tab" data-filter="imagens">Imagens</button>
-        <button class="tab" data-filter="videos">Vídeos</button>
-        <button class="tab" data-filter="arte">Arte</button>
-      </div>
-    </div>
+ 
+ <section id="galeria">
+ <div class="gallery-header reveal">
+ <div>
+ <p class="section-label">Portfólio</p>
+ <h2 class="section-title">Isso foi feito com IA.<br />Acredite.</h2>
+ </div>
+ <div class="filter-tabs">
+ <button class="tab active" data-filter="todos">Todos</button>
+ <button class="tab" data-filter="imagens">Imagens</button>
+ <button class="tab" data-filter="videos">Vídeos</button>
+ <button class="tab" data-filter="arte">Arte</button>
+ </div>
+ </div>
 
-    <div class="gallery-grid reveal">
+ <div class="gallery-grid reveal">
 
-      <div class="gallery-item portrait" data-type="videos">
-        <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video1.mp4" data-mov="video1.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-        </video>
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Vídeo</p>
-            <p class="gallery-name">Conteúdo Cinematográfico</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item portrait" data-type="videos">
+ <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video1.mp4" data-mov="video1.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
+ </video>
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Vídeo</p>
+ <p class="gallery-name">Conteúdo Cinematográfico</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-anel-diamante.jpg" alt="Anel Diamante" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Joias · Imagem</p>
-            <p class="gallery-name">Diamante em Close</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-anel-diamante.webp" alt="Anel Diamante" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Joias · Imagem</p>
+ <p class="gallery-name">Diamante em Close</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-burger.jpg" alt="Burger" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Food · Imagem</p>
-            <p class="gallery-name">Smash Burger</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-burger.webp" alt="Burger" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Food · Imagem</p>
+ <p class="gallery-name">Smash Burger</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-anel-ouro.jpg" alt="Anel Ouro" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Joias · Imagem</p>
-            <p class="gallery-name">Anel Ouro & Mármore</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-anel-ouro.webp" alt="Anel Ouro" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Joias · Imagem</p>
+ <p class="gallery-name">Anel Ouro & Mármore</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item portrait" data-type="videos">
-        <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video2.mp4" data-mov="video2.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-        </video>
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Vídeo</p>
-            <p class="gallery-name">Motion Visual</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item portrait" data-type="videos">
+ <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video2.mp4" data-mov="video2.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
+ </video>
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Vídeo</p>
+ <p class="gallery-name">Motion Visual</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-sushi.jpg" alt="Sushi Salmão" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Food · Imagem</p>
-            <p class="gallery-name">Salmão Nigiri</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-sushi.webp" alt="Sushi Salmão" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Food · Imagem</p>
+ <p class="gallery-name">Salmão Nigiri</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item portrait" data-type="videos">
-        <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video3.mp4" data-mov="video3.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-        </video>
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Vídeo</p>
-            <p class="gallery-name">Produto em Movimento</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item portrait" data-type="videos">
+ <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video3.mp4" data-mov="video3.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
+ </video>
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Vídeo</p>
+ <p class="gallery-name">Produto em Movimento</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-petit.jpg" alt="Petit Gateau" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Food · Imagem</p>
-            <p class="gallery-name">Petit Gâteau</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-petit.webp" alt="Petit Gateau" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Food · Imagem</p>
+ <p class="gallery-name">Petit Gâteau</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-1.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Campanha de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-1.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Campanha de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item portrait" data-type="videos">
-        <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video4.mp4" data-mov="video4.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-        </video>
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Vídeo</p>
-            <p class="gallery-name">Visual Dinâmico</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item portrait" data-type="videos">
+ <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video4.mp4" data-mov="video4.mov" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
+ </video>
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Vídeo</p>
+ <p class="gallery-name">Visual Dinâmico</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-2.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-2.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item portrait" data-type="videos">
-        <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video5.mp4" data-mov="" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
-        </video>
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Vídeo</p>
-            <p class="gallery-name">Criação com IA</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item portrait" data-type="videos">
+ <video muted loop playsinline preload="none" class="lazy-video" data-mp4="video5.mp4" data-mov="" style="width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.25,.46,.45,.94);">
+ </video>
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Vídeo</p>
+ <p class="gallery-name">Criação com IA</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-3.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-3.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-4.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-4.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-5.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-5.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-6.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-6.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-7.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-7.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="gallery-item" data-type="imagens">
-        <img loading="lazy" src="img-8.jpg" alt="Produto IA" class="gallery-thumb" />
-        <div class="gallery-overlay">
-          <div class="gallery-info">
-            <p class="gallery-tag">Produto · Imagem</p>
-            <p class="gallery-name">Imagem de Produto</p>
-          </div>
-        </div>
-      </div>
+ <div class="gallery-item" data-type="imagens">
+ <img loading="lazy" src="img-8.webp" alt="Produto IA" class="gallery-thumb" />
+ <div class="gallery-overlay">
+ <div class="gallery-info">
+ <p class="gallery-tag">Produto · Imagem</p>
+ <p class="gallery-name">Imagem de Produto</p>
+ </div>
+ </div>
+ </div>
 
-    </div>
-  </section>
+ </div>
+ </section>
 
-  <!-- PRODUTOS -->
-  <section id="produtos">
-    <div class="products-header reveal">
-      <p class="section-label">Produtos</p>
-      <h2 class="section-title">Conteúdo que converte.<br />Não que enfeita.</h2>
-      <p class="section-sub">Cada entrega é 100% exclusiva — nenhum cliente recebe o mesmo conteúdo. Você não tá comprando uma imagem. Tá comprando atenção.</p>
-    </div>
+ 
+ <section id="produtos">
+ <div class="products-header reveal">
+ <p class="section-label">Produtos</p>
+ <h2 class="section-title">Conteúdo que converte.<br />Não que enfeita.</h2>
+ <p class="section-sub">Cada entrega é 100% exclusiva — nenhum cliente recebe o mesmo conteúdo. Você não tá comprando uma imagem. Tá comprando atenção.</p>
+ </div>
 
-    <div class="products-grid reveal">
-      <!-- Imagens -->
-      <div class="product-card">
-        <span class="product-icon">◈</span>
-        <h3 class="product-name">Imagem de Produto</h3>
-        <p class="product-desc">Para quem quer parar de depender de banco de imagem genérico e finalmente ter um visual que é <em style="color:var(--text)">seu</em>.</p>
-        <ul class="product-features">
-          <li>5 imagens exclusivas por entrega</li>
-          <li>Resolução até 4K — prontas para qualquer mídia</li>
-          <li>Fundo personalizado e iluminação profissional</li>
-          <li>Ideal para e-commerce, cardápio e redes sociais</li>
-          <li>Licença comercial inclusa, sem asterisco</li>
-          <li>Entrega e revisão em até 24h</li>
-        </ul>
-        <div class="product-price">
-          <span class="price-from">a partir de</span>
-          <span class="price-value">R$97</span>
-          <span class="price-period">/ pacote</span>
-        </div>
-        <a href="#contato" class="btn-ghost" style="width:100%;text-align:center;display:block">Solicitar</a>
-      </div>
+ <div class="products-grid reveal">
+ 
+ <div class="product-card">
+ <span class="product-icon">◈</span>
+ <h3 class="product-name">Imagem de Produto</h3>
+ <p class="product-desc">Para quem quer parar de depender de banco de imagem genérico e finalmente ter um visual que é <em style="color:var(--text)">seu</em>.</p>
+ <ul class="product-features">
+ <li>5 imagens exclusivas por entrega</li>
+ <li>Resolução até 4K — prontas para qualquer mídia</li>
+ <li>Fundo personalizado e iluminação profissional</li>
+ <li>Ideal para e-commerce, cardápio e redes sociais</li>
+ <li>Licença comercial inclusa, sem asterisco</li>
+ <li>Entrega e revisão em até 24h</li>
+ </ul>
+ <div class="product-price">
+ <span class="price-from">a partir de</span>
+ <span class="price-value">R$97</span>
+ <span class="price-period">/ pacote</span>
+ </div>
+ <a href="#contato" class="btn-ghost" style="width:100%;text-align:center;display:block">Solicitar</a>
+ </div>
 
-      <!-- Vídeos FEATURED -->
-      <div class="product-card featured">
-        <div class="product-badge">Mais vendido</div>
-        <span class="product-icon">▶</span>
-        <h3 class="product-name">Vídeo com IA</h3>
-        <p class="product-desc">O vídeo que para o scroll. Atmosfera, movimento e identidade visual que uma câmera normal não consegue criar.</p>
-        <ul class="product-features">
-          <li>Vídeo de até 30 segundos em 9:16</li>
-          <li>Alta resolução — qualidade de produtora</li>
-          <li>Ideal para Reels, TikTok e Stories</li>
-          <li>Produto, marca ou conceito — você escolhe</li>
-          <li>Entrega em até 48h — sem enrolação</li>
-          <li>1 revisão inclusa</li>
-        </ul>
-        <div class="product-price">
-          <span class="price-value">R$300</span>
-          <span class="price-period">/ vídeo</span>
-        </div>
-        <a href="#contato" class="btn-primary" style="width:100%;text-align:center;display:block">Solicitar</a>
-      </div>
+ 
+ <div class="product-card featured">
+ <div class="product-badge">Mais vendido</div>
+ <span class="product-icon">▶</span>
+ <h3 class="product-name">Vídeo com IA</h3>
+ <p class="product-desc">O vídeo que para o scroll. Atmosfera, movimento e identidade visual que uma câmera normal não consegue criar.</p>
+ <ul class="product-features">
+ <li>Vídeo de até 30 segundos em 9:16</li>
+ <li>Alta resolução — qualidade de produtora</li>
+ <li>Ideal para Reels, TikTok e Stories</li>
+ <li>Produto, marca ou conceito — você escolhe</li>
+ <li>Entrega em até 48h — sem enrolação</li>
+ <li>1 revisão inclusa</li>
+ </ul>
+ <div class="product-price">
+ <span class="price-value">R$300</span>
+ <span class="price-period">/ vídeo</span>
+ </div>
+ <a href="#contato" class="btn-primary" style="width:100%;text-align:center;display:block">Solicitar</a>
+ </div>
 
-      <!-- Pack Completo -->
-      <div class="product-card">
-        <span class="product-icon">✦</span>
-        <h3 class="product-name">Pack Completo</h3>
-        <p class="product-desc">Para marcas que levam identidade a sério. Seu conteúdo do mês — curado, consistente e impossível de ignorar.</p>
-        <ul class="product-features">
-          <li>10 imagens de produto exclusivas</li>
-          <li>5 vídeos em 9:16 prontos para postar</li>
-          <li>Identidade visual consistente da sua marca</li>
-          <li>Revisões ilimitadas até você amar</li>
-          <li>Atendimento prioritário via WhatsApp</li>
-          <li>Licença comercial completa inclusa</li>
-        </ul>
-        <div class="product-price">
-          <span class="price-value">R$1.500</span>
-          <span class="price-period">/ mês</span>
-        </div>
-        <a href="#contato" class="btn-ghost" style="width:100%;text-align:center;display:block">Solicitar</a>
-      </div>
-    </div>
-  </section>
+ 
+ <div class="product-card">
+ <span class="product-icon">✦</span>
+ <h3 class="product-name">Pack Completo</h3>
+ <p class="product-desc">Para marcas que levam identidade a sério. Seu conteúdo do mês — curado, consistente e impossível de ignorar.</p>
+ <ul class="product-features">
+ <li>10 imagens de produto exclusivas</li>
+ <li>5 vídeos em 9:16 prontos para postar</li>
+ <li>Identidade visual consistente da sua marca</li>
+ <li>Revisões ilimitadas até você amar</li>
+ <li>Atendimento prioritário via WhatsApp</li>
+ <li>Licença comercial completa inclusa</li>
+ </ul>
+ <div class="product-price">
+ <span class="price-value">R$1.500</span>
+ <span class="price-period">/ mês</span>
+ </div>
+ <a href="#contato" class="btn-ghost" style="width:100%;text-align:center;display:block">Solicitar</a>
+ </div>
+ </div>
+ </section>
 
-  <!-- PROCESSO -->
-  <section id="processo">
-    <div class="process-grid">
-      <div class="reveal">
-        <p class="section-label">Como funciona</p>
-        <h2 class="section-title">Mais simples do<br />que você imagina</h2>
-        <p class="section-sub" style="margin-bottom:2.5rem">Sem reuniões intermináveis. Sem briefing de 10 páginas. Você descreve o que quer — a gente entrega algo melhor do que você esperava.</p>
+ 
+ <section id="processo">
+ <div class="process-grid">
+ <div class="reveal">
+ <p class="section-label">Como funciona</p>
+ <h2 class="section-title">Mais simples do<br />que você imagina</h2>
+ <p class="section-sub" style="margin-bottom:2.5rem">Sem reuniões intermináveis. Sem briefing de 10 páginas. Você descreve o que quer — a gente entrega algo melhor do que você esperava.</p>
 
-        <div class="process-steps">
-          <div class="step">
-            <span class="step-num">01</span>
-            <div class="step-content">
-              <p class="step-title">Me conta sua ideia</p>
-              <p class="step-desc">Pode ser vaga — referência, mood, cor, sentimento. Quanto mais você compartilhar, mais preciso o resultado.</p>
-            </div>
-          </div>
-          <div class="step">
-            <span class="step-num">02</span>
-            <div class="step-content">
-              <p class="step-title">A mágica acontece</p>
-              <p class="step-desc">Usamos metodologia exclusiva de prompts, curadoria manual e pós-produção para extrair o melhor da IA.</p>
-            </div>
-          </div>
-          <div class="step">
-            <span class="step-num">03</span>
-            <div class="step-content">
-              <p class="step-title">Você aprova ou ajusta</p>
-              <p class="step-desc">Revisões inclusas. Se não amar, a gente refaz. Simples assim — sem custo extra, sem estresse.</p>
-            </div>
-          </div>
-          <div class="step">
-            <span class="step-num">04</span>
-            <div class="step-content">
-              <p class="step-title">Seus arquivos prontos para usar</p>
-              <p class="step-desc">4K, PNG, MP4 — o que precisar. Com licença comercial. Só baixar e publicar.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+ <div class="process-steps">
+ <div class="step">
+ <span class="step-num">01</span>
+ <div class="step-content">
+ <p class="step-title">Me conta sua ideia</p>
+ <p class="step-desc">Pode ser vaga — referência, mood, cor, sentimento. Quanto mais você compartilhar, mais preciso o resultado.</p>
+ </div>
+ </div>
+ <div class="step">
+ <span class="step-num">02</span>
+ <div class="step-content">
+ <p class="step-title">A mágica acontece</p>
+ <p class="step-desc">Usamos metodologia exclusiva de prompts, curadoria manual e pós-produção para extrair o melhor da IA.</p>
+ </div>
+ </div>
+ <div class="step">
+ <span class="step-num">03</span>
+ <div class="step-content">
+ <p class="step-title">Você aprova ou ajusta</p>
+ <p class="step-desc">Revisões inclusas. Se não amar, a gente refaz. Simples assim — sem custo extra, sem estresse.</p>
+ </div>
+ </div>
+ <div class="step">
+ <span class="step-num">04</span>
+ <div class="step-content">
+ <p class="step-title">Seus arquivos prontos para usar</p>
+ <p class="step-desc">4K, PNG, MP4 — o que precisar. Com licença comercial. Só baixar e publicar.</p>
+ </div>
+ </div>
+ </div>
+ </div>
 
-      <div class="reveal">
-        <div class="visual-card">
-          <div class="visual-bar"></div>
-          <p style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem">Processando prompt</p>
-          <div class="visual-lines">
-            <div class="vl vl-1"></div>
-            <div class="vl vl-2"></div>
-            <div class="vl vl-3"></div>
-            <div class="vl vl-4"></div>
-            <div class="vl vl-5"></div>
-          </div>
-          <div class="visual-tags">
-            <span class="vtag">4K Ultra HD</span>
-            <span class="vtag">RAW + PNG</span>
-            <span class="vtag">Comercial</span>
-            <span class="vtag">Exclusivo</span>
-            <span class="vtag">48h</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+ <div class="reveal">
+ <div class="visual-card">
+ <div class="visual-bar"></div>
+ <p style="font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem">Processando prompt</p>
+ <div class="visual-lines">
+ <div class="vl vl-1"></div>
+ <div class="vl vl-2"></div>
+ <div class="vl vl-3"></div>
+ <div class="vl vl-4"></div>
+ <div class="vl vl-5"></div>
+ </div>
+ <div class="visual-tags">
+ <span class="vtag">4K Ultra HD</span>
+ <span class="vtag">RAW + PNG</span>
+ <span class="vtag">Comercial</span>
+ <span class="vtag">Exclusivo</span>
+ <span class="vtag">48h</span>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
 
-  <!-- DEPOIMENTOS -->
-  <section id="depoimentos">
-    <div class="testimonials-header reveal">
-      <p class="section-label">Clientes</p>
-      <h2 class="section-title">Resultados reais.<br />Pessoas reais.</h2>
-      <p class="section-sub">Não é só sobre imagens bonitas — é sobre o que acontece quando seu conteúdo finalmente se destaca.</p>
-    </div>
+ 
+ <section id="depoimentos">
+ <div class="testimonials-header reveal">
+ <p class="section-label">Clientes</p>
+ <h2 class="section-title">Resultados reais.<br />Pessoas reais.</h2>
+ <p class="section-sub">Não é só sobre imagens bonitas — é sobre o que acontece quando seu conteúdo finalmente se destaca.</p>
+ </div>
 
-    <div class="testimonials-grid reveal">
-      <div class="testi">
-        <div class="stars">★★★★★</div>
-        <p class="testi-quote">"Meu feed mudou completamente. Postei a primeira imagem e em 2 dias recebi 3 perguntas de clientes perguntando quem fez. Nunca tinha acontecido isso antes."</p>
-        <div class="testi-author">
-          <div class="testi-avatar">MC</div>
-          <div>
-            <p class="testi-name">Marina Costa</p>
-            <p class="testi-role">Diretora de Marketing · Agência Vox</p>
-          </div>
-        </div>
-      </div>
+ <div class="testimonials-grid reveal">
+ <div class="testi">
+ <div class="stars">★★★★★</div>
+ <p class="testi-quote">"Meu feed mudou completamente. Postei a primeira imagem e em 2 dias recebi 3 perguntas de clientes perguntando quem fez. Nunca tinha acontecido isso antes."</p>
+ <div class="testi-author">
+ <div class="testi-avatar">MC</div>
+ <div>
+ <p class="testi-name">Marina Costa</p>
+ <p class="testi-role">Diretora de Marketing · Agência Vox</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="testi">
-        <div class="stars">★★★★★</div>
-        <p class="testi-quote">"Gastava R$800 por mês em fotógrafo e os vídeos ainda pareciam genéricos. Hoje pago menos, tenho mais conteúdo e o resultado é infinitamente melhor. Não volto atrás."</p>
-        <div class="testi-author">
-          <div class="testi-avatar">RF</div>
-          <div>
-            <p class="testi-name">Rodrigo Figueira</p>
-            <p class="testi-role">Criador de Conteúdo · 280K seguidores</p>
-          </div>
-        </div>
-      </div>
+ <div class="testi">
+ <div class="stars">★★★★★</div>
+ <p class="testi-quote">"Gastava R$800 por mês em fotógrafo e os vídeos ainda pareciam genéricos. Hoje pago menos, tenho mais conteúdo e o resultado é infinitamente melhor. Não volto atrás."</p>
+ <div class="testi-author">
+ <div class="testi-avatar">RF</div>
+ <div>
+ <p class="testi-name">Rodrigo Figueira</p>
+ <p class="testi-role">Criador de Conteúdo · 280K seguidores</p>
+ </div>
+ </div>
+ </div>
 
-      <div class="testi">
-        <div class="stars">★★★★★</div>
-        <p class="testi-quote">"Achei que fosse complicado. Mandei uma mensagem no WhatsApp às 10h, às 18h já tinha 5 imagens no meu e-mail. A qualidade me deixou sem palavras."</p>
-        <div class="testi-author">
-          <div class="testi-avatar">AL</div>
-          <div>
-            <p class="testi-name">Ana Lima</p>
-            <p class="testi-role">CEO · Studio Forma</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+ <div class="testi">
+ <div class="stars">★★★★★</div>
+ <p class="testi-quote">"Achei que fosse complicado. Mandei uma mensagem no WhatsApp às 10h, às 18h já tinha 5 imagens no meu e-mail. A qualidade me deixou sem palavras."</p>
+ <div class="testi-author">
+ <div class="testi-avatar">AL</div>
+ <div>
+ <p class="testi-name">Ana Lima</p>
+ <p class="testi-role">CEO · Studio Forma</p>
+ </div>
+ </div>
+ </div>
+ </div>
+ </section>
 
-  <!-- CTA / CONTATO -->
-  <section id="contato">
-    <div class="cta-inner reveal">
-      <p class="section-label">Próximo passo</p>
-      <h2>Seu concorrente<br />ainda não fez isso.<br /><em>Aproveita.</em></h2>
-      <p style="margin-bottom:2rem">Me chama no WhatsApp e a gente começa hoje mesmo.</p>
-      <a href="https://wa.me/55" class="btn-primary" style="font-size:.85rem;padding:1rem 2.5rem">Falar no WhatsApp</a>
-      <p style="margin-top:1.5rem;font-size:.75rem;color:var(--muted)">Respondo em menos de 24h. Sem enrolação.</p>
-    </div>
-  </section>
+ 
+ <section id="contato">
+ <div class="cta-inner reveal">
+ <p class="section-label">Próximo passo</p>
+ <h2>Seu concorrente<br />ainda não fez isso.<br /><em>Aproveita.</em></h2>
+ <p style="margin-bottom:2rem">Me chama no WhatsApp e a gente começa hoje mesmo.</p>
+ <a href="https://wa.me/55" class="btn-primary" style="font-size:.85rem;padding:1rem 2.5rem">Falar no WhatsApp</a>
+ <p style="margin-top:1.5rem;font-size:.75rem;color:var(--muted)">Respondo em menos de 24h. Sem enrolação.</p>
+ </div>
+ </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <span class="footer-logo">ANA LUIZA SAVINO</span>
-    <ul class="footer-links">
-      <li><a href="#galeria">Galeria</a></li>
-      <li><a href="#produtos">Produtos</a></li>
-      <li><a href="#contato">Contato</a></li>
-    </ul>
-    <p class="footer-copy">© 2026 Ana Luiza Savino. Todos os direitos reservados.</p>
-  </footer>
+ 
+ <footer>
+ <span class="footer-logo">ANA LUIZA SAVINO</span>
+ <ul class="footer-links">
+ <li><a href="#galeria">Galeria</a></li>
+ <li><a href="#produtos">Produtos</a></li>
+ <li><a href="#contato">Contato</a></li>
+ </ul>
+ <p class="footer-copy">© 2026 Ana Luiza Savino. Todos os direitos reservados.</p>
+ </footer>
 
-  <script>
-    // Nav scroll effect
-    const nav = document.getElementById('nav');
-    window.addEventListener('scroll', () => {
-      nav.classList.toggle('scrolled', window.scrollY > 60);
-    });
+ <script>
+ // Nav scroll effect
+ const nav = document.getElementById('nav');
+ window.addEventListener('scroll', () => {
+ nav.classList.toggle('scrolled', window.scrollY > 60);
+ });
 
-    // Reveal on scroll
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('visible');
-          observer.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    reveals.forEach(el => observer.observe(el));
+ // Reveal on scroll
+ const reveals = document.querySelectorAll('.reveal');
+ const observer = new IntersectionObserver((entries) => {
+ entries.forEach(e => {
+ if (e.isIntersecting) {
+ e.target.classList.add('visible');
+ observer.unobserve(e.target);
+ }
+ });
+ }, { threshold: 0.12 });
+ reveals.forEach(el => observer.observe(el));
 
-    // Filter tabs
-    const tabs = document.querySelectorAll('.tab');
-    const items = document.querySelectorAll('.gallery-item');
+ // Filter tabs
+ const tabs = document.querySelectorAll('.tab');
+ const items = document.querySelectorAll('.gallery-item');
 
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        const filter = tab.dataset.filter;
-        items.forEach(item => {
-          const match = filter === 'todos' || item.dataset.type === filter;
-          item.style.opacity = match ? '1' : '.2';
-          item.style.pointerEvents = match ? '' : 'none';
-          item.style.transition = 'opacity .3s';
-        });
-      });
-    });
+ tabs.forEach(tab => {
+ tab.addEventListener('click', () => {
+ tabs.forEach(t => t.classList.remove('active'));
+ tab.classList.add('active');
+ const filter = tab.dataset.filter;
+ items.forEach(item => {
+ const match = filter === 'todos' || item.dataset.type === filter;
+ item.style.opacity = match ? '1' : '.2';
+ item.style.pointerEvents = match ? '' : 'none';
+ item.style.transition = 'opacity .3s';
+ });
+ });
+ });
 
-    // Form
-    function handleSubmit(e) {
-      e.preventDefault();
-      document.getElementById('email-input').value = '';
-      const msg = document.getElementById('form-msg');
-      msg.style.display = 'block';
-      setTimeout(() => msg.style.display = 'none', 5000);
-    }
+ // Form
+ function handleSubmit(e) {
+ e.preventDefault();
+ document.getElementById('email-input').value = '';
+ const msg = document.getElementById('form-msg');
+ msg.style.display = 'block';
+ setTimeout(() => msg.style.display = 'none', 5000);
+ }
 
-    // Animated visual card bars
-    const bars = document.querySelectorAll('.vl');
-    setInterval(() => {
-      bars.forEach(bar => {
-        const w = 40 + Math.random() * 55;
-        bar.style.width = w + '%';
-        bar.style.transition = 'width 1.2s ease';
-      });
-    }, 2000);
+ // Animated visual card bars
+ const bars = document.querySelectorAll('.vl');
+ setInterval(() => {
+ bars.forEach(bar => {
+ const w = 40 + Math.random() * 55;
+ bar.style.width = w + '%';
+ bar.style.transition = 'width 1.2s ease';
+ });
+ }, 2000);
 
-    // Lazy load videos — só carrega quando entra na tela
-    const lazyVideos = document.querySelectorAll('video.lazy-video');
-    const videoObserver = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        const video = e.target;
-        if (e.isIntersecting) {
-          if (!video.src && !video.querySelector('source')) {
-            const mp4 = video.dataset.mp4;
-            const mov = video.dataset.mov;
-            if (mp4) { const s = document.createElement('source'); s.src = mp4; s.type = 'video/mp4'; video.appendChild(s); }
-            if (mov) { const s = document.createElement('source'); s.src = mov; s.type = 'video/quicktime'; video.appendChild(s); }
-            video.load();
-          }
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      });
-    }, { threshold: 0.1 });
-    lazyVideos.forEach(v => videoObserver.observe(v));
-  </script>
+ // Lazy load videos — só carrega quando entra na tela
+ const lazyVideos = document.querySelectorAll('video.lazy-video');
+ const videoObserver = new IntersectionObserver((entries) => {
+ entries.forEach(e => {
+ const video = e.target;
+ if (e.isIntersecting) {
+ if (!video.src && !video.querySelector('source')) {
+ const mp4 = video.dataset.mp4;
+ const mov = video.dataset.mov;
+ if (mp4) { const s = document.createElement('source'); s.src = mp4; s.type = 'video/mp4'; video.appendChild(s); }
+ if (mov) { const s = document.createElement('source'); s.src = mov; s.type = 'video/quicktime'; video.appendChild(s); }
+ video.load();
+ }
+ video.play().catch(() => {});
+ } else {
+ video.pause();
+ }
+ });
+ }, { threshold: 0.1 });
+ lazyVideos.forEach(v => videoObserver.observe(v));
+ </script>
 </body>
 </html>
